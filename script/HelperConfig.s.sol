@@ -3,7 +3,8 @@ pragma solidity ^0.8.19;
 
 import {LinkToken} from "../test/mocks/LinkToken.sol";
 import {Script, console2} from "forge-std/Script.sol";
-import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
+//import {VRFCoordinatorV2_5Mock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2_5Mock.sol";
+import {VRFCoordinatorV2PlusMock} from "@chainlink/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2PlusMock.sol";
 
 abstract contract CodeConstants {
     uint96 public constant MOCK_BASE_FEE = 0.25 ether;
@@ -34,7 +35,7 @@ contract HelperConfig is CodeConstants, Script {
         uint256 automationUpdateInterval;
         uint256 raffleEntranceFee;
         uint32 callbackGasLimit;
-        address vrfCoordinatorV2_5;
+        address vrfCoordinatorV2_5; //using VRFCoordinatorV2PlusMock on Anvil chain, but keeping the previous variable name
         address link;
         address account;
     }
@@ -101,14 +102,14 @@ contract HelperConfig is CodeConstants, Script {
         returns (NetworkConfig memory sepoliaNetworkConfig)
     {
         sepoliaNetworkConfig = NetworkConfig({
-            subscriptionId: 0, // If left as 0, our scripts will create one!
+            subscriptionId: , // please replace it with your subscription ID on sepolia
             gasLane: 0x787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae,
             automationUpdateInterval: 30, // 30 seconds
             raffleEntranceFee: 0.01 ether,
             callbackGasLimit: 500000, // 500,000 gas
-            vrfCoordinatorV2_5: 0x9DdfaCa8183c41ad55329BdeeD9F6A8d53168B1B,
+            vrfCoordinatorV2_5: , //please replace it with your deployed VRFCoordinatorV2_5 address on sepolia
             link: 0x779877A7B0D9E8603169DdbD7836e478b4624789,
-            account: 0x643315C9Be056cDEA171F4e7b2222a4ddaB9F88D
+            account:  //please replace it with your sepolia subscriptionID admin account
         });
     }
 
@@ -118,16 +119,16 @@ contract HelperConfig is CodeConstants, Script {
             return localNetworkConfig;
         }
 
-        console2.log(unicode"⚠️ You have deployed a mock conract!");
+        console2.log(unicode"⚠️ You have deployed a mock contract!");
         console2.log("Make sure this was intentional");
         vm.startBroadcast();
-        VRFCoordinatorV2_5Mock vrfCoordinatorV2_5Mock = new VRFCoordinatorV2_5Mock(
+        //using VRFCoordinatorV2PlusMock,instead of VRFCoordinatorV2_5Mock contract
+        VRFCoordinatorV2PlusMock vrfCoordinatorV2PlusMock = new VRFCoordinatorV2PlusMock(
                 MOCK_BASE_FEE,
-                MOCK_GAS_PRICE_LINK,
-                MOCK_WEI_PER_UINT_LINK
+                MOCK_GAS_PRICE_LINK
             );
         LinkToken link = new LinkToken();
-        uint256 subscriptionId = vrfCoordinatorV2_5Mock.createSubscription();
+        uint256 subscriptionId = vrfCoordinatorV2PlusMock.createSubscription();
         vm.stopBroadcast();
 
         localNetworkConfig = NetworkConfig({
@@ -136,9 +137,10 @@ contract HelperConfig is CodeConstants, Script {
             automationUpdateInterval: 30, // 30 seconds
             raffleEntranceFee: 0.01 ether,
             callbackGasLimit: 500000, // 500,000 gas
-            vrfCoordinatorV2_5: address(vrfCoordinatorV2_5Mock),
+            vrfCoordinatorV2_5: address(vrfCoordinatorV2PlusMock),
             link: address(link),
             account: FOUNDRY_DEFAULT_SENDER
+            //// Default address for tx.origin and msg.sender, 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38. fromBase.sol
         });
         vm.deal(localNetworkConfig.account, 100 ether);
         return localNetworkConfig;

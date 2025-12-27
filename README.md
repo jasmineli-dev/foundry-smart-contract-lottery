@@ -1,7 +1,12 @@
 
-> ! Updates from Video
-> 1. V2.5 of Chainlink VRF uses a `uint256` as a subId instead of a `uint64` this repo has a comment to reflect that. We added a mock in case you'd like to work with version 2.5.
-> 2. We use `0.1.0` of the `foundry-devops` package which doesn't need to have `ffi=true`
+Notes:
+> 1. This version is compatible with Chainlink VRF v2.5. In VRF v2.5, the subscription ID (subId) is of type uint256 instead of uint64. I've replaced VRFCoordinatorV2_5Mock.sol with VRFCoordinatorV2PlusMock.sol according to this course: https://updraft.cyfrin.io/courses/foundry/smart-contract-lottery/passing-private-key
+
+> 2. Please place VRFCoordinatorV2PlusMock.sol at the following path:
+foundry-smart-contract-lottery-cu/lib/chainlink-brownie-contracts/contracts/src/v0.8/vrf/mocks/VRFCoordinatorV2PlusMock.sol
+
+> 3. Please update sepoliaNetworkConfig in HelperConfig.s.sol with your subscription ID, the subscription admin address, and the vrfCoordinatorV2_5 address.
+
 
 # Foundry Smart Contract Lottery
 

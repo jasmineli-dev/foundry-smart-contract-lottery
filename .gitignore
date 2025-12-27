@@ -10,9 +10,16 @@ out/
 
 # Docs
 docs/
+coverage.txt
 
 # Dotenv file
 .env
 
 # zkSync
 zkout/
+
+#library
+lib/
+
+#headers
+headers/
